@@ -1,0 +1,26 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261221094658
+Username: CORP\T2RAR
+RunAs User: CORP\T2RAR
+Configuration Name: 
+Machine: I2J61-0237 (Microsoft Windows NT 10.0.22631.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe
+Process ID: 11356
+PSVersion: 5.1.22621.7649
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.22621.7649
+BuildVersion: 10.0.22621.7649
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+
+  Windows Upgrade Troubleshooter
+  mode: report only | os: Microsoft Windows NT 10.0.22631.0
+PS>TerminatingError(): "Exception calling "Insert" with "2" argument(s): "Collection was of a fixed size.""
+**********************
+Windows PowerShell transcript end
+End time: 20261221094658
+**********************

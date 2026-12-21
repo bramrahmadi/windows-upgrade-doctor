@@ -1,0 +1,706 @@
+﻿{
+    "Generated":  "2026-12-21T10:06:45.6814710+07:00",
+    "Computer":  "I2J61-0237",
+    "Mode":  "Fix",
+    "Findings":  [
+                     {
+                         "Id":  "SYS-INFO",
+                         "Severity":  "Info",
+                         "Area":  "System",
+                         "Title":  "Windows 23H2 - build 22631.7711 - Enterprise - AMD64",
+                         "Detail":  "Windows 10 Enterprise",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "HW-READINESS-OK",
+                         "Severity":  "Info",
+                         "Area":  "Hardware",
+                         "Title":  "Hardware readiness looks OK",
+                         "Detail":  "RAM 31.7 GB; CPU 12th Gen Intel(R) Core(TM) i5-1245U; 10 cores; TPM 2.0 enabled; UEFI/GPT boot; Secure Boot ON",
+                         "Advice":  "Verify the CPU is on the supported list for 24H2/25H2 if setup still refuses.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "DISK-SPACE-OK",
+                         "Severity":  "Info",
+                         "Area":  "Disk space",
+                         "Title":  "Disk space OK: 63.1 GB free on C:",
+                         "Detail":  "Free 63.1 GB of 471.6 GB.",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "DISK-HEALTH-OK",
+                         "Severity":  "Info",
+                         "Area":  "Disk health",
+                         "Title":  "Disk and volume health look OK.",
+                         "Detail":  "",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "SYS-PART-EFI-OK",
+                         "Severity":  "Info",
+                         "Area":  "System partitions",
+                         "Title":  "EFI system partition: 500 MB",
+                         "Detail":  "",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "SYS-PART-WINRE-OK",
+                         "Severity":  "Info",
+                         "Area":  "System partitions",
+                         "Title":  "Recovery partition present.",
+                         "Detail":  "",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "RAM-CONFIG",
+                         "Severity":  "Info",
+                         "Area":  "Memory",
+                         "Title":  "Memory: 16 GB @ 3200 MT/s 0A940000802C; 16 GB @ 3200 MT/s 0A940000802C",
+                         "Detail":  "If the upgrade error code changes between attempts, memory instability is a prime suspect.",
+                         "Advice":  "Disable XMP/EXPO and overclocking, and run mdsched.exe (or MemTest86) once if failures keep changing codes.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "BIOS",
+                         "Severity":  "Info",
+                         "Area":  "Firmware",
+                         "Title":  "BIOS/firmware: Dell Inc. 1.36.0",
+                         "Detail":  "",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "LANG",
+                         "Severity":  "Info",
+                         "Area":  "Language",
+                         "Title":  "Language configuration",
+                         "Detail":  "System locale: en-US; UI language: en-US; languages: en-US",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "PENDING-REBOOT",
+                         "Severity":  "Warning",
+                         "Area":  "Pending reboot",
+                         "Title":  "A reboot is pending",
+                         "Detail":  "Pending file rename operations",
+                         "Advice":  "Reboot first and re-check. Only clear these flags if a reboot does not clear them (stuck state).",
+                         "FixIds":  [
+                                        "ClearPendingReboot"
+                                    ]
+                     },
+                     {
+                         "Id":  "WU-SERVICES",
+                         "Severity":  "Warning",
+                         "Area":  "Windows Update",
+                         "Title":  "Windows Update services are not in a normal state",
+                         "Detail":  "wuauserv is Stopped; bits is Stopped",
+                         "Advice":  "Reset the services to their default startup type and restart them.",
+                         "FixIds":  [
+                                        "ResetWuServices"
+                                    ]
+                     },
+                     {
+                         "Id":  "UPGRADE-POLICY-OK",
+                         "Severity":  "Info",
+                         "Area":  "Policies",
+                         "Title":  "No upgrade-blocking policies found.",
+                         "Detail":  "",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "UPGRADE-LEFTOVERS",
+                         "Severity":  "Warning",
+                         "Area":  "Disk space",
+                         "Title":  "Leftovers from an earlier upgrade attempt",
+                         "Detail":  "C:\\$WINDOWS.~BT (50.1 GB)",
+                         "Advice":  "They waste space. They are removed by the CleanupSpace fix after the setup logs are saved. Windows.old is kept (it holds your old files).",
+                         "FixIds":  [
+                                        "CleanupSpace"
+                                    ]
+                     },
+                     {
+                         "Id":  "AV-THIRD-PARTY",
+                         "Severity":  "Warning",
+                         "Area":  "Antivirus",
+                         "Title":  "Third-party antivirus present: Cortex XDR™ Advanced Endpoint Protection",
+                         "Detail":  "Third-party AV/filter drivers are one of the most common causes of late-stage upgrade failures.",
+                         "Advice":  "Update it to the latest version first. If the upgrade still fails, uninstall it temporarily (Windows Defender takes over), retry, then reinstall.",
+                         "FixIds":  [
+                                        "UninstallBlockingSoftware"
+                                    ]
+                     },
+                     {
+                         "Id":  "BITLOCKER",
+                         "Severity":  "Info",
+                         "Area":  "BitLocker",
+                         "Title":  "BitLocker is ON (recovery password present)",
+                         "Detail":  "",
+                         "Advice":  "Make sure you have the recovery key saved. Suspending BitLocker for the upgrade is recommended.",
+                         "FixIds":  [
+                                        "SuspendBitlocker"
+                                    ]
+                     },
+                     {
+                         "Id":  "KNOWN-BLOCKERS-OK",
+                         "Severity":  "Info",
+                         "Area":  "Software",
+                         "Title":  "No well-known upgrade blockers found in installed software.",
+                         "Detail":  "",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "USB-DEVICES-OK",
+                         "Severity":  "Info",
+                         "Area":  "Devices",
+                         "Title":  "No USB storage attached.",
+                         "Detail":  "",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "SETUP-LOGS",
+                         "Severity":  "Info",
+                         "Area":  "Setup logs",
+                         "Title":  "Analyzing 4 setup log file(s)",
+                         "Detail":  "setupact.log, setuperr.log, setupact.log, setuperr.log",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "LOG-DRIVERS",
+                         "Severity":  "Warning",
+                         "Area":  "Setup logs",
+                         "Title":  "Driver names mentioned near errors",
+                         "Detail":  "pagefile.sys",
+                         "Advice":  "The drivers the failing phase names are the prime suspects. The Risky fix can quarantine matching OEM driver packages.",
+                         "FixIds":  [
+                                        "QuarantineProblemDriver"
+                                    ]
+                     },
+                     {
+                         "Id":  "LOG-LAST-ERRORS",
+                         "Severity":  "Info",
+                         "Area":  "Setup logs",
+                         "Title":  "Last error lines from the setup logs",
+                         "Detail":  "2026-12-21 09:14:00, Error      [0x0803b6] MIG        Can\u0027t retrieve group information for user NT SERVICE\\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD || 2026-12-21 09:14:00, Info                  MIG        Attempting to add direct mapping for HKCU to 0x80000003, S-1-5-80-997390408-2153310517-3119169589-2253446180-2226563786 || 2026-12-21 09:14:00, Info                  MIG        Attempting to add direct mapping for HKCU\\Software\\Classes to 0x80000003, S-1-5-80-997390408-2153310517-3119169589-2253446180-2226563786_Classes || 2026-12-21 09:14:14, Warning               SP     SPValidateTrackedContent: exception enumerating pending file rename operations: Win32Exception: The system cannot find the file specified. [0x00000002] || 2026-12-21 09:12:24, Error                 SP     CBootFilesPreserveCheckpoint::Rollback: Failed to read the rollback GUID from file: C:\\$WINDOWS.~BT\\Sources\\Rollback\\rollbackinfo.ini. Error: 0x00000002[gle=0x00000002] || 2026-12-21 09:12:24, Error                 SP     CBootFilesPreserveCheckpoint::Rollback: Failed to read the boot manager timeout from file: C:\\$WINDOWS.~BT\\Sources\\Rollback\\rollbackinfo.ini. Error: 0x00000002[gle=0x0000... || 2026-12-21 09:13:57, Error                 MOUPG  CSetupHost::ExecuteDiagnosticAnalysis(1912): Result = 0x800705B4 || 2026-12-21 09:13:59, Error      [0x0803b6] MIG        Can\u0027t retrieve group information for user NT SERVICE\\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD || 2026-12-21 09:13:59, Error      [0x0803b6] MIG        Can\u0027t retrieve group information for user NT SERVICE\\MSSQL$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD || 2026-12-21 09:14:00, Error      [0x0803b6] MIG        Can\u0027t retrieve group information for user NT SERVICE\\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x80000002",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x80000002  (x1)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x80000003",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x80000003  (x18)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x8000000A",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x8000000A  (x12)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x80004005",
+                         "Severity":  "Warning",
+                         "Area":  "Error codes",
+                         "Title":  "0x80004005  (x63)",
+                         "Detail":  "Generic failure. With upgrades it usually means a driver, antivirus, or a bad ISO. Seen in: setup logs, WindowsUpdateClient 2026-12-11, WindowsUpdateClient 2026-12-07, WindowsUpdateClient 2026-12-04, WindowsUpdateClient 2026-12-03, WindowsUpdateClient 2026-12-01, WindowsUpdateClient 2026-11-30, WindowsUpdateClient 2026-11-27. Last line: 2026-12-18 00:02:51, Error                 SP     Operation failed: Update Boot Code. Error: 0x80004005[gle=0x000000b7]",
+                         "Advice":  "Check setuperr.log for the operation that failed, remove AV, re-download the ISO.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x80070001",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x80070001  (x2)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x80070002",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x80070002  (x1)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x80070032",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x80070032  (x3)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x80070057",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x80070057  (x1)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x80070490",
+                         "Severity":  "Warning",
+                         "Area":  "Error codes",
+                         "Title":  "0x80070490  (x3)",
+                         "Detail":  "Element not found - a component or driver entry referenced during migration is missing. Seen in: setup logs. Last line: 2026-12-17 20:38:48, Error                        CProgressHandler::OnExpanderProgress(643): Result = 0x80070490",
+                         "Advice":  "Run SFC + DISM, remove recently uninstalled drivers/software leftovers, retry.",
+                         "FixIds":  [
+                                        "SfcScan",
+                                        "DismRestoreHealth"
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x800704C7",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x800704C7  (x8)",
+                         "Detail":  "Unrecognized code. Seen in: WindowsUpdateClient 2026-12-17, WindowsUpdateClient 2026-12-09, WindowsUpdateClient 2026-12-08, WindowsUpdateClient 2026-12-07, WindowsUpdateClient 2026-12-03, WindowsUpdateClient 2026-11-30, WindowsUpdateClient 2026-11-26.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x800704D3",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x800704D3  (x2)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x800705B4",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x800705B4  (x8)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x800705BB",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x800705BB  (x4)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x80073D02",
+                         "Severity":  "Warning",
+                         "Area":  "Error codes",
+                         "Title":  "0x80073D02  (x2)",
+                         "Detail":  "One or more apps were being updated when setup tried to migrate them. Seen in: WindowsUpdateClient 2026-12-06. Last line: Installation Failure: Windows failed to install the following update with error 0x80073D02: 9P8K5G2MWW6Z-AppUp.IntelArcSoftware.",
+                         "Advice":  "Finish pending Store app updates, reboot, retry.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0x80242016",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0x80242016  (x7)",
+                         "Detail":  "Unrecognized code. Seen in: WindowsUpdateClient 2026-12-11, WindowsUpdateClient 2026-12-07, WindowsUpdateClient 2026-12-05, WindowsUpdateClient 2026-12-03, WindowsUpdateClient 2026-12-01, WindowsUpdateClient 2026-11-27.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0xC1800104",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0xC1800104  (x1)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0xC1900108",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0xC1900108  (x6)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0xC1900130",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0xC1900130  (x1)",
+                         "Detail":  "Unrecognized code. Seen in: WindowsUpdateClient 2026-12-16.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CODE-0xC5C5B24A",
+                         "Severity":  "Info",
+                         "Area":  "Error codes",
+                         "Title":  "0xC5C5B24A  (x2)",
+                         "Detail":  "Unrecognized code. Seen in: setup logs.",
+                         "Advice":  "Search this code on learn.microsoft.com or aka.ms/windowsupgradehelp, and check the Error lines around it in the setup logs.",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "CBS-HEALTH-OK",
+                         "Severity":  "Info",
+                         "Area":  "Component store",
+                         "Title":  "Component store is healthy.",
+                         "Detail":  "",
+                         "Advice":  "",
+                         "FixIds":  [
+
+                                    ]
+                     },
+                     {
+                         "Id":  "SFC-VERIFY-UNKNOWN",
+                         "Severity":  "Info",
+                         "Area":  "System files",
+                         "Title":  "SFC verify finished with exit code 0 (output could not be classified)",
+                         "Detail":  "",
+                         "Advice":  "Run \"sfc /scannow\" if system file corruption is suspected.",
+                         "FixIds":  [
+
+                                    ]
+                     }
+                 ],
+    "ErrorCodes":  {
+                       "0x000003E6":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-18 00:02:47, Warning               SP     Failed to validate heap: 9 (000001A2CDA20000), error: 0x000003E6",
+                                          "Count":  5
+                                      },
+                       "0x800704C7":  {
+                                          "Sources":  [
+                                                          "WindowsUpdateClient 2026-12-17",
+                                                          "WindowsUpdateClient 2026-12-09",
+                                                          "WindowsUpdateClient 2026-12-08",
+                                                          "WindowsUpdateClient 2026-12-07",
+                                                          "WindowsUpdateClient 2026-12-03",
+                                                          "WindowsUpdateClient 2026-11-30",
+                                                          "WindowsUpdateClient 2026-11-26"
+                                                      ],
+                                          "Sample":  "Installation Failure: Windows failed to install the following update with error 0x800704C7: Windows 11, version 25H2 x64 2026-12.",
+                                          "Count":  8
+                                      },
+                       "0x800705BB":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 20:32:03, Error                 MOUPG  CSetupManager::ExecuteInstallMode(1232): Result = 0x800705BB",
+                                          "Count":  4
+                                      },
+                       "0x80070057":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 21:35:41, Error                 DU     DU::CDUSession::Search: Failed to set WU internal configuration property for targeted scans. hr = 0x80070057",
+                                          "Count":  1
+                                      },
+                       "0x80070001":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 21:37:22, Error                 CONX   aeinv: ERROR,File::QueryUsn,2299,Exception: 0x80070001 onecore\\internal\\base\\inc\\appcompat\\inventory\\file.cpp(2242)\\aeinv.dll!00007FFD9E4BD7AF: (caller: 00007FFD9E47D68D) Exception(19) tid(d...",
+                                          "Count":  2
+                                      },
+                       "0x800705B4":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-18 00:04:28, Info                  MOUPG  SetupHost: Diagnostic tool execution result: [0x800705B4]",
+                                          "Count":  8
+                                      },
+                       "0x80000003":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-18 00:02:43, Info                  MIG        Attempting to add direct mapping for HKCU to 0x80000003, S-1-5-80-1985561900-798682989-2213159822-1904180398-3434236965",
+                                          "Count":  18
+                                      },
+                       "0x00000005":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 22:10:20, Error                 SP         pSPRemoveUpgradeRegTree: failed to delete reg tree HKLM\\SYSTEM\\Setup\\Upgrade[gle=0x00000005]",
+                                          "Count":  1
+                                      },
+                       "0x8000000A":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 20:30:21, Error                 MOUPG  CMoSetupOneSettingsHelperT\u003cclass CEmptyType\u003e::GetSettingsParameters(205): Result = 0x8000000A",
+                                          "Count":  12
+                                      },
+                       "0x80073D02":  {
+                                          "Sources":  [
+                                                          "WindowsUpdateClient 2026-12-06"
+                                                      ],
+                                          "Sample":  "Installation Failure: Windows failed to install the following update with error 0x80073D02: 9P8K5G2MWW6Z-AppUp.IntelArcSoftware.",
+                                          "Count":  2
+                                      },
+                       "0xC1900108":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-18 00:02:53, Info                  MOUPG  Finalize: Remapping install error [0x80004005] -\u003e [0xC1900108] for telemetry.",
+                                          "Count":  6
+                                      },
+                       "0x00000002":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-18 00:02:50, Error                 IBSLIB     BCD: BcdCopyObjectEx: Failed to get object description Flags: 0x4 Status: c0000034[gle=0x00000002]",
+                                          "Count":  52
+                                      },
+                       "0x80070490":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 20:38:48, Error                        CProgressHandler::OnExpanderProgress(643): Result = 0x80070490",
+                                          "Count":  3
+                                      },
+                       "0x0000007B":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-18 00:02:52, Warning               SP     FindGlobalPath: Cannot find volume name for \\\\?\\GLOBALROOT\\Device\\HardDisk0\\Partition2. Error: 0x0000007B",
+                                          "Count":  1
+                                      },
+                       "0x800704D3":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 20:32:03, Error                 MOUPG  CDlpTask::CheckUserInterruptEx(3094): Result = 0x800704D3",
+                                          "Count":  2
+                                      },
+                       "0x00000804":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 23:45:03, Error      [0x0808fe] MIG    Plugin {0b23c863-4410-4153-8733-a60c9b1990fb}: TableTextServiceMig!RemoveObsoleteCHSHKLMRegkey - fail to open regkey (software\\Microsoft\\CTF\\TIP\\{E429B25A-E5D3-4D1F-9BE3-0C608477E3A1}\\Langua...",
+                                          "Count":  2
+                                      },
+                       "0x1DD90F0B":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-21 09:12:27, Info                  MOUPG  CSetupDiagnostics: Tracing Data [QUADWORD] -\u003e [SetupStartTime]=[0x1dd90f0b99108ab] [759ffb46-8693-403b-846a-8cbdde37ba31][3254b275-b294-44ea-a7a6-6b1d7e54c803][][0x1]",
+                                          "Count":  1
+                                      },
+                       "0xC5C5B24A":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-18 00:02:53, Info                  MOUPG  CSetupDiagnostics: Tracing Data [DWORD] -\u003e [SetupBranchHash]=[0xC5C5B24A] [41f71339-5f81-40e1-8aab-ae398dbb43fc][3254b275-b294-44ea-a7a6-6b1d7e54c803][][0x1]",
+                                          "Count":  2
+                                      },
+                       "0x0000000F":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-18 00:02:52, Info                  SP     CAPABILITIES: Platform footprint capabilities: 0x0000000F",
+                                          "Count":  2
+                                      },
+                       "0x80004005":  {
+                                          "Sources":  [
+                                                          "setup logs",
+                                                          "WindowsUpdateClient 2026-12-11",
+                                                          "WindowsUpdateClient 2026-12-07",
+                                                          "WindowsUpdateClient 2026-12-04",
+                                                          "WindowsUpdateClient 2026-12-03",
+                                                          "WindowsUpdateClient 2026-12-01",
+                                                          "WindowsUpdateClient 2026-11-30",
+                                                          "WindowsUpdateClient 2026-11-27"
+                                                      ],
+                                          "Sample":  "2026-12-18 00:02:51, Error                 SP     Operation failed: Update Boot Code. Error: 0x80004005[gle=0x000000b7]",
+                                          "Count":  63
+                                      },
+                       "0x80000002":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-21 09:13:57, Info                  MIG        Adding indirect mapping for HKLM\\ELAM (C:\\WINDOWS\\system32\\config\\elam) to 0x80000002, $ONLINE_RW$ELAM",
+                                          "Count":  1
+                                      },
+                       "0x00000000":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-21 09:13:57, Info                  SP     ExecuteCommandFromValue: Command line returned result: 0x00000000",
+                                          "Count":  1
+                                      },
+                       "0x1DD8E2B0":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-18 00:02:53, Info                  MOUPG  CSetupDiagnostics: Tracing Data [QUADWORD] -\u003e [SetupStartTime]=[0x1dd8e2b08bf2148] [41f71339-5f81-40e1-8aab-ae398dbb43fc][3254b275-b294-44ea-a7a6-6b1d7e54c803][][0x1]",
+                                          "Count":  1
+                                      },
+                       "0x80070032":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 21:35:42, Error                 DU     DU::CDUSession::BuildSearchCriteria: Caller profile search criterion is not supported. hr = 0x80070032",
+                                          "Count":  3
+                                      },
+                       "0xC1800104":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 20:32:03, Error                 MOUPG  CDlpActionImpl\u003cclass CDlpErrorImpl\u003cclass CDlpObjectInternalImpl\u003cclass CUnknownImpl\u003cclass IMoSetupDlpAction\u003e \u003e \u003e \u003e::Suspend(1291): Result = 0xC1800104[gle=0x00000002]",
+                                          "Count":  1
+                                      },
+                       "0x80070002":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 23:45:06, Error      [0x08038d] MIG            Failure while calling IPostApply-\u003eApplySuccess for Plugin={ServerPath=\"Microsoft-Windows-DirectoryServices-ADAM-Client\\adammigrate.dll\", CLSID={43CCF250-2A74-48c6-9620-FC312EC475D6},...",
+                                          "Count":  1
+                                      },
+                       "0x000006FD":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-21 09:13:58, Warning               MIG        LookupAccountSidW failed. Error: 0x000006FD[gle=0x000006fd]",
+                                          "Count":  12
+                                      },
+                       "0x000000B7":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-18 00:02:51, Error                 SP     Operation failed: Update Boot Code. Error: 0x80004005[gle=0x000000b7]",
+                                          "Count":  2
+                                      },
+                       "0xC1900130":  {
+                                          "Sources":  [
+                                                          "WindowsUpdateClient 2026-12-16"
+                                                      ],
+                                          "Sample":  "Installation Failure: Windows failed to install the following update with error 0xC1900130: Windows 11, version 25H2 x64 2026-12.",
+                                          "Count":  1
+                                      },
+                       "0x000008AD":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 22:08:52, Error      [0x0803b6] MIG            Can\u0027t retrieve group information for user NT SERVICE\\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD",
+                                          "Count":  36
+                                      },
+                       "0x000000CB":  {
+                                          "Sources":  [
+                                                          "setup logs"
+                                                      ],
+                                          "Sample":  "2026-12-17 23:45:06, Error                 SP             Error READ, 0x00000002 while gathering/applying object: apply-success, Action,CMXEXmlPlugin,C:\\$WINDOWS.~BT\\Sources\\ReplacementManifests,Microsoft-Windows-DirectoryServices-ADAM-Clie...",
+                                          "Count":  1
+                                      },
+                       "0x80242016":  {
+                                          "Sources":  [
+                                                          "WindowsUpdateClient 2026-12-11",
+                                                          "WindowsUpdateClient 2026-12-07",
+                                                          "WindowsUpdateClient 2026-12-05",
+                                                          "WindowsUpdateClient 2026-12-03",
+                                                          "WindowsUpdateClient 2026-12-01",
+                                                          "WindowsUpdateClient 2026-11-27"
+                                                      ],
+                                          "Sample":  "Installation Failure: Windows failed to install the following update with error 0x80242016: Windows 11, version 25H2 x64 2026-11.",
+                                          "Count":  7
+                                      }
+                   },
+    "FixResults":  [
+
+                   ]
+}
