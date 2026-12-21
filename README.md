@@ -96,4 +96,4 @@ Fixtures live in `tests/fixtures/` (a synthetic Panther log pair with a driver m
 - The known-blocker software list and driver-name extraction are heuristics - they point at suspects, they do not prove guilt.
 - The CPU-supported check is a report, not an authoritative verdict; compare against Microsoft's supported CPU list.
 - `0x800F0922` caused by a too-small EFI partition needs a manual partition change; the script only detects and advises.
-- The BCD rebuild (`bcdboot`) is a Risky fix: it needs the EFI partition to have a drive letter, the BitLocker recovery key should be available, and on multi-boot machines it only rebuilds the entry for the running Windows.
+- The BCD rebuild (`bcdboot`) is a Risky fix: it temporarily assigns a drive letter to the EFI partition if needed (and removes it afterwards), the BitLocker recovery key should be available, and on multi-boot machines it only rebuilds the entry for the running Windows.

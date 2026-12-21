@@ -103,6 +103,10 @@ foreach ($fixId in $script:FixRegistry.Keys) {
 Assert-True ($script:FixRegistry['BackupBcd'].Risk -eq 'Safe') 'BCD backup is a safe fix'
 Assert-True ($script:FixRegistry['RepairBcd'].Risk -eq 'Risky') 'BCD rebuild is a risky fix'
 
+# --- drive letter helper ---------------------------------------------------
+$freeLetter = Get-FreeDriveLetter
+Assert-True (($freeLetter -match '^[A-Z]$') -and -not (Get-PSDrive -Name $freeLetter -ErrorAction SilentlyContinue)) 'picks a free drive letter'
+
 Write-Host ''
 if ($script:Failed -gt 0) {
     Write-Host ($script:Failed.ToString() + ' test(s) FAILED') -ForegroundColor Red

@@ -1502,33 +1502,94 @@ function Invoke-BackupBcd {
     }
 }
 
+function Get-FreeDriveLetter {
+    foreach ($letter in ([char[]]'ZYXWVUTSRQPONMLKJIHGFED')) {
+        if (-not (Get-PSDrive -Name $letter -ErrorAction SilentlyContinue) -and -not (Test-Path ($letter.ToString() + ':\'))) {
+            return $letter
+        }
+    }
+    throw 'No free drive letter found.'
+}
+
+function Invoke-DiskpartScript {
+    param([string[]]$Lines)
+    $scriptFile = Join-Path $env:TEMP ('diskpart-' + [guid]::NewGuid().ToString('N') + '.txt')
+    try {
+        Set-Content -LiteralPath $scriptFile -Value ($Lines -join "`r`n") -Encoding ASCII
+        $out = & diskpart.exe /s $scriptFile 2>&1 | Out-String
+        if ($LASTEXITCODE -ne 0) { throw ('diskpart failed: ' + ($out.Trim() -replace "`r?`n", ' ')) }
+        return $out
+    }
+    finally { Remove-Item -LiteralPath $scriptFile -Force -ErrorAction SilentlyContinue }
+}
+
+function Mount-EfiPartition {
+    param($Partition)
+    if ($Partition.DriveLetter -and [int][char]$Partition.DriveLetter -ne 0) { return $Partition.DriveLetter.ToString() }
+    $letter = Get-FreeDriveLetter
+    Invoke-DiskpartScript -Lines @(
+        ('select disk ' + $Partition.DiskNumber),
+        ('select partition ' + $Partition.PartitionNumber),
+        ('assign letter=' + $letter)
+    ) | Out-Null
+    Start-Sleep -Seconds 1
+    return $letter.ToString()
+}
+
+function Dismount-EfiPartition {
+    param($Partition, [string]$Letter)
+    Invoke-DiskpartScript -Lines @(
+        ('select disk ' + $Partition.DiskNumber),
+        ('select partition ' + $Partition.PartitionNumber),
+        ('remove letter=' + $Letter)
+    ) | Out-Null
+}
+
 function Invoke-RepairBcd {
     $esp = @(Get-Partition -ErrorAction Stop | Where-Object { $_.GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' })
     if ($esp.Count -eq 0) { throw 'No EFI system partition found (legacy BIOS system?) - repair manually with bootrec.' }
-    $espPart = $esp | Where-Object { $_.DriveLetter -and [int][char]$_.DriveLetter -ne 0 -and (Test-Path ((($_.DriveLetter.ToString()) + ':\') + 'EFI\Microsoft\Boot')) } | Select-Object -First 1
-    if (-not $espPart) { $espPart = $esp | Where-Object { $_.DriveLetter -and [int][char]$_.DriveLetter -ne 0 } | Select-Object -First 1 }
-    if (-not $espPart) {
-        throw 'The EFI system partition has no drive letter. Assign one in diskpart (select partition / assign letter=X), then re-run.'
+    $espPart = $esp | Select-Object -First 1
+    foreach ($candidate in $esp) {
+        $l = $candidate.DriveLetter
+        if ($l -and [int][char]$l -ne 0 -and (Test-Path ((($l.ToString()) + ':\') + 'EFI\Microsoft\Boot'))) { $espPart = $candidate; break }
     }
-    $espLetter = $espPart.DriveLetter.ToString() + ':'
-    Write-Warn ('Rebuilding boot files on ' + $espLetter + ' (EFI). Make sure the BitLocker recovery key is available.')
+    Write-Warn ('Rebuilding boot files on the EFI partition (disk {0}, partition {1}). Make sure the BitLocker recovery key is available.' -f $espPart.DiskNumber, $espPart.PartitionNumber)
     if (-not $script:AssumeYes) {
         $answer = Read-HostSafe 'Type REBUILD to continue'
         if ($answer -ne 'REBUILD') { Write-Info 'Skipped.'; return }
     }
     Invoke-BackupBcd
-    Write-Action ('bcdboot ' + $env:windir + ' /s ' + $espLetter + ' /f UEFI')
-    $out = & bcdboot.exe $env:windir /s $espLetter /f UEFI 2>&1 | Out-String
-    $code = $LASTEXITCODE
-    Write-Info ('  ' + ($out.Trim() -replace "`r?`n", ' '))
-    if ($code -ne 0) { throw ('bcdboot failed with exit code ' + $code) }
-    Write-Ok 'Boot files rebuilt.'
-    $tmp = Join-Path $env:TEMP ('bcd-verify-' + [guid]::NewGuid().ToString('N'))
-    & bcdedit.exe /export $tmp 2>&1 | Out-Null
-    $verify = $LASTEXITCODE
-    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
-    if ($verify -eq 0) { Write-Ok 'BCD can now be cloned - the "Update Boot Code" failure should be gone.' }
-    else { Write-Warn 'BCD still cannot be cloned. Check the EFI partition file system and the BCD entries manually.' }
+    $assigned = $false
+    $letter = $null
+    if ($espPart.DriveLetter -and [int][char]$espPart.DriveLetter -ne 0) {
+        $letter = $espPart.DriveLetter.ToString()
+    }
+    else {
+        $letter = Mount-EfiPartition -Partition $espPart
+        $assigned = $true
+        Write-Info ('  temporarily mounted the EFI partition as ' + $letter + ':')
+    }
+    try {
+        $espPath = $letter + ':'
+        Write-Action ('bcdboot ' + $env:windir + ' /s ' + $espPath + ' /f UEFI')
+        $out = & bcdboot.exe $env:windir /s $espPath /f UEFI 2>&1 | Out-String
+        $code = $LASTEXITCODE
+        Write-Info ('  ' + ($out.Trim() -replace "`r?`n", ' '))
+        if ($code -ne 0) { throw ('bcdboot failed with exit code ' + $code) }
+        Write-Ok 'Boot files rebuilt.'
+        $tmp = Join-Path $env:TEMP ('bcd-verify-' + [guid]::NewGuid().ToString('N'))
+        & bcdedit.exe /export $tmp 2>&1 | Out-Null
+        $verify = $LASTEXITCODE
+        Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+        if ($verify -eq 0) { Write-Ok 'BCD can now be cloned - the "Update Boot Code" failure should be gone.' }
+        else { Write-Warn 'BCD still cannot be cloned. Check the EFI partition file system and the BCD entries manually.' }
+    }
+    finally {
+        if ($assigned) {
+            Dismount-EfiPartition -Partition $espPart -Letter $letter
+            Write-Info ('  removed the temporary drive letter ' + $letter + ':')
+        }
+    }
 }
 
 #endregion Fixes
