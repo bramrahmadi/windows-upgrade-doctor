@@ -1524,8 +1524,11 @@ function Invoke-QuarantineProblemDriver {
 }
 
 function Invoke-StartUpgradeRetry {
-    if (-not $SetupPath -or -not (Test-Path -LiteralPath $SetupPath)) {
+    if (-not $SetupPath) {
         throw 'Pass -SetupPath with the path to setup.exe from the 25H2 installer.'
+    }
+    if (-not (Test-Path -LiteralPath $SetupPath)) {
+        throw ('setup.exe not found at ' + $SetupPath + '. Mount the ISO (or point to the extracted installer folder) and use its real path.')
     }
     Write-Action ('Starting upgrade: ' + $SetupPath + ' /auto upgrade /noreboot /DynamicUpdate Disable')
     $p = Start-Process -FilePath $SetupPath -ArgumentList '/auto upgrade /noreboot /DynamicUpdate Disable' -Wait -PassThru -ErrorAction Stop
@@ -1755,7 +1758,9 @@ function Get-FixPlan {
 
 function Invoke-FixPlan {
     $plan = @(Get-FixPlan)
-    if ($plan.Count -eq 0) { Write-Info 'No fixes to apply.'; return }
+    $retry = ($plan -contains 'StartUpgradeRetry')
+    $plan = @($plan | Where-Object { $_ -ne 'StartUpgradeRetry' })
+    if ($plan.Count -eq 0 -and -not $retry) { Write-Info 'No fixes to apply.'; return }
     foreach ($fixId in $plan) {
         $fix = $script:FixRegistry[$fixId]
         $rank = Get-RiskRank $fix.Risk
@@ -1786,6 +1791,32 @@ function Invoke-FixPlan {
             Write-Warn ('Fix ' + $fixId + ' failed: ' + $_.Exception.Message)
             $script:FixResults += [pscustomobject]@{ FixId = $fixId; Risk = $fix.Risk; Title = $fix.Title; Status = 'Failed'; Message = $_.Exception.Message }
         }
+    }
+    if (-not $retry) { return }
+    # The retry is explicit consent (-SetupPath given): it runs regardless of
+    # -MaxRisk, but only after a confirmation prompt unless -Yes.
+    $fix = $script:FixRegistry['StartUpgradeRetry']
+    if ($WhatIfPreference) {
+        Write-Info ('WhatIf: would start the upgrade with ' + $SetupPath)
+        $script:FixResults += [pscustomobject]@{ FixId = 'StartUpgradeRetry'; Risk = $fix.Risk; Title = $fix.Title; Status = 'WhatIf'; Message = '' }
+        return
+    }
+    if (-not $script:AssumeYes) {
+        $answer = Read-HostSafe ('Start the upgrade now with ' + $SetupPath + '? (y/N)')
+        if ($answer -notmatch '^(?i)y(es)?$') {
+            Write-Info 'Retry skipped.'
+            $script:FixResults += [pscustomobject]@{ FixId = 'StartUpgradeRetry'; Risk = $fix.Risk; Title = $fix.Title; Status = 'Skipped'; Message = 'Declined by user' }
+            return
+        }
+    }
+    Write-Section ('FIX StartUpgradeRetry (' + $fix.Risk + '): ' + $fix.Title)
+    try {
+        Invoke-StartUpgradeRetry
+        $script:FixResults += [pscustomobject]@{ FixId = 'StartUpgradeRetry'; Risk = $fix.Risk; Title = $fix.Title; Status = 'Applied'; Message = '' }
+    }
+    catch {
+        Write-Warn ('Retry failed: ' + $_.Exception.Message)
+        $script:FixResults += [pscustomobject]@{ FixId = 'StartUpgradeRetry'; Risk = $fix.Risk; Title = $fix.Title; Status = 'Failed'; Message = $_.Exception.Message }
     }
 }
 
