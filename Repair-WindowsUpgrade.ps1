@@ -420,13 +420,20 @@ function Format-Size {
 
 function Get-DirSize {
     param([string]$Path)
-    try {
-        $sum = (Get-ChildItem -LiteralPath $Path -Recurse -Force -ErrorAction SilentlyContinue |
-                Measure-Object -Property Length -Sum).Sum
-        if ($null -eq $sum) { return 0 }
-        return [double]$sum
+    $total = [double]0
+    $queue = New-Object System.Collections.Queue
+    $queue.Enqueue($Path)
+    while ($queue.Count -gt 0) {
+        $dir = [string]$queue.Dequeue()
+        try { $items = Get-ChildItem -LiteralPath $dir -Force -ErrorAction SilentlyContinue } catch { continue }
+        foreach ($item in $items) {
+            # never follow junctions/symlinks: Windows.old is full of looping ones
+            if (($item.Attributes -band [System.IO.FileAttributes]::ReparsePoint) -ne 0) { continue }
+            if ($item.PSIsContainer) { $queue.Enqueue($item.FullName) }
+            else { $total += $item.Length }
+        }
     }
-    catch { return 0 }
+    return $total
 }
 
 function Backup-RegistryKey {
@@ -440,6 +447,7 @@ function Backup-RegistryKey {
 
 function Invoke-Safe {
     param([string]$Name, [scriptblock]$Block)
+    Write-Host ('  ... ' + $Name) -ForegroundColor DarkGray
     try { & $Block }
     catch {
         Add-Finding -Id ('CHECKFAIL-' + $Name) -Severity 'Info' -Area 'Troubleshooter' `

@@ -58,6 +58,33 @@ Add-Finding -Id 'DUP-TEST' -Severity 'Info' -Title 'once'
 Add-Finding -Id 'DUP-TEST' -Severity 'Info' -Title 'twice'
 Assert-True ($script:Findings.Count -eq ($before + 1)) 'duplicate finding ids are ignored'
 
+# --- directory size walker ------------------------------------------------
+$tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('wud-test-' + [guid]::NewGuid().ToString('N'))
+New-Item -ItemType Directory -Path $tmp | Out-Null
+try {
+    Set-Content -LiteralPath (Join-Path $tmp 'a.txt') -Value ('x' * 100)
+    $target = Join-Path $tmp 'target'
+    New-Item -ItemType Directory -Path $target | Out-Null
+    Set-Content -LiteralPath (Join-Path $target 'big.bin') -Value ('y' * 5000)
+    $linked = $false
+    try {
+        New-Item -ItemType SymbolicLink -Path (Join-Path $tmp 'loop') -Target $target -ErrorAction Stop | Out-Null
+        $linked = $true
+    }
+    catch { }
+    $size = Get-DirSize $tmp
+    Assert-True ($size -ge 5100) 'Get-DirSize counts file bytes'
+    if ($linked) {
+        Assert-True ($size -lt 10000) 'Get-DirSize does not follow directory links'
+    }
+    else {
+        Write-Host 'SKIP  symlink test (cannot create symlinks here)' -ForegroundColor DarkYellow
+    }
+}
+finally {
+    Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue
+}
+
 # --- unique setup-log file names ------------------------------------------
 $n1 = Get-UniqueLogName '/mnt/bt/$WINDOWS.~BT/Sources/Panther/setupact.log'
 $n2 = Get-UniqueLogName '/mnt/ws/$WINDOWS.~WS/Sources/Panther/setupact.log'
