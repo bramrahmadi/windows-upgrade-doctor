@@ -107,6 +107,28 @@ Assert-True ($script:FixRegistry['RepairBcd'].Risk -eq 'Risky') 'BCD rebuild is 
 $freeLetter = Get-FreeDriveLetter
 Assert-True (($freeLetter -match '^[A-Z]$') -and -not (Get-PSDrive -Name $freeLetter -ErrorAction SilentlyContinue)) 'picks a free drive letter'
 
+# --- BCD reference parsing ------------------------------------------------
+$enumText = @"
+Windows Boot Manager
+--------------------
+identifier              {9dea862c-5cdd-4e70-acc1-f32b344d4795}
+default                 {0e26c30c-cc7c-11ee-b30b-9f83f508dcfa}
+toolsdisplayorder       {b2721d73-1db4-4c62-bf78-c548a880142d}
+
+Windows Boot Loader
+-------------------
+identifier              {0e26c30c-cc7c-11ee-b30b-9f83f508dcfa}
+recoverysequence        {0e26c30d-cc7c-11ee-b30b-9f83f508dcfa}
+inherit                 {6efb52bf-1766-41db-a6b3-0ee5eff72bd7}
+"@
+$refInfo = Get-BcdReferenceInfo -EnumText $enumText
+Assert-True ($refInfo.Identifiers.ContainsKey('{9DEA862C-5CDD-4E70-ACC1-F32B344D4795}')) 'parses BCD identifiers (normalized)'
+Assert-True (@($refInfo.References | Where-Object { $_.To -eq '{0E26C30D-CC7C-11EE-B30B-9F83F508DCFA}' -and $_.Name -eq 'recoverysequence' }).Count -eq 1) 'parses recoverysequence references'
+Assert-True (@($refInfo.References | Where-Object { $_.To -eq '{B2721D73-1DB4-4C62-BF78-C548A880142D}' -and $_.Name -eq 'toolsdisplayorder' }).Count -eq 1) 'parses toolsdisplayorder references'
+$missing = @($refInfo.References | Where-Object { -not $refInfo.Identifiers.ContainsKey($_.To) } | ForEach-Object { $_.Name } | Sort-Object)
+Assert-True (($missing -join ',') -eq 'inherit,recoverysequence,toolsdisplayorder') 'computes references to missing objects'
+Assert-True ($script:FixRegistry['RemoveDanglingBcdReferences'].Risk -eq 'Risky') 'dangling BCD cleanup is a risky fix'
+
 Write-Host ''
 if ($script:Failed -gt 0) {
     Write-Host ($script:Failed.ToString() + ' test(s) FAILED') -ForegroundColor Red

@@ -741,6 +741,52 @@ function Check-SystemPartitions {
     }
 }
 
+function Get-BcdReferenceInfo {
+    # Parses bcdedit /enum all output: collects existing object identifiers and
+    # the GUIDs they reference (inherit, recoverysequence, resumeobject, default,
+    # displayorder, toolsdisplayorder).
+    param([string]$EnumText)
+    $guidPattern = '\{[0-9A-Fa-f]{8}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{4}-[0-9A-Fa-f]{12}\}'
+    $identifiers = @{}
+    $references = @()
+    $current = $null
+    foreach ($line in ($EnumText -split "`r?`n")) {
+        $m = [regex]::Match($line, '^\s*identifier\s+(' + $guidPattern + ')')
+        if ($m.Success) {
+            $current = $m.Groups[1].Value.ToUpper()
+            $identifiers[$current] = $true
+            continue
+        }
+        $m = [regex]::Match($line, '^\s*(inherit|recoverysequence|resumeobject|default|displayorder|toolsdisplayorder)\s+(' + $guidPattern + ')')
+        if ($m.Success -and $current) {
+            $references += [pscustomobject]@{
+                From = $current
+                Name = $m.Groups[1].Value.ToLower()
+                To   = $m.Groups[2].Value.ToUpper()
+            }
+        }
+    }
+    return [pscustomobject]@{ Identifiers = $identifiers; References = $references }
+}
+
+function Get-DanglingBcdReferences {
+    # A GUID missing from /enum all is confirmed with /enum {guid} (exit code),
+    # so we never guess from localized text.
+    $enumText = (& bcdedit.exe /enum all 2>&1 | Out-String)
+    $refInfo = Get-BcdReferenceInfo -EnumText $enumText
+    $dangling = @()
+    $seen = @{}
+    foreach ($ref in $refInfo.References) {
+        if ($refInfo.Identifiers.ContainsKey($ref.To)) { continue }
+        $key = $ref.From + '|' + $ref.Name + '|' + $ref.To
+        if ($seen.ContainsKey($key)) { continue }
+        $seen[$key] = $true
+        & bcdedit.exe /enum $ref.To 2>&1 | Out-Null
+        if ($LASTEXITCODE -ne 0) { $dangling += $ref }
+    }
+    return $dangling
+}
+
 function Check-Bcd {
     if (-not $script:IsAdmin) {
         Add-Finding -Id 'BCD-SKIP' -Severity 'Info' -Area 'Boot configuration' -Title 'BCD check needs an elevated shell - skipped.'
@@ -759,6 +805,15 @@ function Check-Bcd {
             -Detail (($out -split "`r?`n" | Where-Object { $_ -match '\S' } | Select-Object -First 3) -join ' ') `
             -Advice 'A stale or corrupt BCD entry blocks setup. Back up the BCD, then rebuild the boot files: bcdboot C:\Windows /s <EFI partition> /f UEFI. Keep the BitLocker recovery key available.' `
             -FixIds @('BackupBcd', 'RepairBcd')
+        $dangling = @(Get-DanglingBcdReferences)
+        if ($dangling.Count -gt 0) {
+            $desc = (($dangling | ForEach-Object { '{0} of {1}' -f $_.Name, $_.From }) | Select-Object -Unique) -join '; '
+            Add-Finding -Id 'BCD-DANGLING' -Severity 'Critical' -Area 'Boot configuration' `
+                -Title ('BCD has {0} dangling reference(s) - this breaks the store clone' -f $dangling.Count) `
+                -Detail $desc `
+                -Advice 'These references point at BCD objects that no longer exist. Remove them (backup first) before rebuilding the store.' `
+                -FixIds @('BackupBcd', 'RemoveDanglingBcdReferences')
+        }
     }
     else {
         Add-Finding -Id 'BCD-OK' -Severity 'Info' -Area 'Boot configuration' -Title 'BCD store clones cleanly.'
@@ -1545,6 +1600,38 @@ function Dismount-EfiPartition {
     ) | Out-Null
 }
 
+function Invoke-RemoveDanglingBcdReferences {
+    $dangling = @(Get-DanglingBcdReferences)
+    if ($dangling.Count -eq 0) { Write-Info 'No dangling BCD references found.'; return }
+    Write-Warn ('Dangling references: ' + (($dangling | ForEach-Object { '{0} of {1}' -f $_.Name, $_.From }) -join '; '))
+    if (-not $script:AssumeYes) {
+        $answer = Read-HostSafe ('Type CLEAN to remove these ' + $dangling.Count + ' dangling reference(s)')
+        if ($answer -ne 'CLEAN') { Write-Info 'Skipped.'; return }
+    }
+    Invoke-BackupBcd
+    foreach ($ref in $dangling) {
+        $bcdArgs = $null
+        switch ($ref.Name) {
+            'inherit' { $bcdArgs = @('/deletevalue', $ref.From, 'inherit') }
+            'recoverysequence' { $bcdArgs = @('/deletevalue', $ref.From, 'recoverysequence') }
+            'resumeobject' { $bcdArgs = @('/deletevalue', $ref.From, 'resumeobject') }
+            'default' { $bcdArgs = @('/deletevalue', $ref.From, 'default') }
+            'displayorder' { $bcdArgs = @('/displayorder', $ref.To, '/remove') }
+            'toolsdisplayorder' { $bcdArgs = @('/toolsdisplayorder', $ref.To, '/remove') }
+        }
+        if (-not $bcdArgs) { Write-Info ('  no automatic cleanup for ' + $ref.Name); continue }
+        $out = & bcdedit.exe @bcdArgs 2>&1 | Out-String
+        if ($LASTEXITCODE -eq 0) { Write-Ok ('  removed ' + $ref.Name + ' of ' + $ref.From) }
+        else { Write-Warn ('  failed: ' + $ref.Name + ' of ' + $ref.From + ': ' + ($out.Trim() -replace "`r?`n", ' ')) }
+    }
+    $tmp = Join-Path $env:TEMP ('bcd-verify-' + [guid]::NewGuid().ToString('N'))
+    & bcdedit.exe /export $tmp 2>&1 | Out-Null
+    $verify = $LASTEXITCODE
+    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+    if ($verify -eq 0) { Write-Ok 'BCD can now be cloned - the "Update Boot Code" failure should be gone.' }
+    else { Write-Warn 'BCD still cannot be cloned; try the bcdboot rebuild (RepairBcd).' }
+}
+
 function Invoke-RepairBcd {
     $esp = @(Get-Partition -ErrorAction Stop | Where-Object { $_.GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' })
     if ($esp.Count -eq 0) { throw 'No EFI system partition found (legacy BIOS system?) - repair manually with bootrec.' }
@@ -1613,6 +1700,7 @@ $script:FixRegistry = [ordered]@{
     'UninstallBlockingSoftware' = @{ Risk = 'Risky'; Title = 'Uninstall detected blocking software (AV, vendor utilities)'; Action = { Invoke-UninstallBlockingSoftware } }
     'QuarantineProblemDriver'  = @{ Risk = 'Risky'; Title = 'Remove suspect OEM driver packages named in the logs'; Action = { Invoke-QuarantineProblemDriver } }
     'RepairBcd'                = @{ Risk = 'Risky'; Title = 'Rebuild the boot files on the EFI partition (bcdboot)'; Action = { Invoke-RepairBcd } }
+    'RemoveDanglingBcdReferences' = @{ Risk = 'Risky'; Title = 'Remove BCD values that point at missing objects'; Action = { Invoke-RemoveDanglingBcdReferences } }
     'StartUpgradeRetry'        = @{ Risk = 'Risky'; Title = 'Retry the upgrade with setup.exe from the installer'; Action = { Invoke-StartUpgradeRetry } }
 }
 

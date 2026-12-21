@@ -38,7 +38,7 @@ Useful extras: `-SkipSlowChecks` (skip DISM ScanHealth and SFC verify), `-Output
 |---|---|
 | **Safe** | Free disk space and clear upgrade/update caches, restore Windows Update service startup types, reset Windows Update components, `sfc /scannow`, DISM restore-health, read-only volume scan, create a restore point, back up the BCD store |
 | **Moderate** | Schedule `chkdsk /f` (offline repair at next boot), component store cleanup, clear stuck pending-reboot flags (registry backup first), remove upgrade-blocking/pinning policies (backup first), suspend BitLocker for 2 reboots |
-| **Risky** | Uninstall detected blocking software (AV, vendor utilities), remove suspect OEM driver packages named in the logs (per-driver confirmation), rebuild the EFI boot files with `bcdboot` (typed confirmation, BCD backed up first), retry the upgrade with your `setup.exe` |
+| **Risky** | Uninstall detected blocking software (AV, vendor utilities), remove suspect OEM driver packages named in the logs (per-driver confirmation), rebuild the EFI boot files with `bcdboot` (typed confirmation, BCD backed up first), remove BCD values that point at missing objects (typed confirmation, backup first), retry the upgrade with your `setup.exe` |
 
 Moderate and Risky fixes ask for confirmation unless `-Yes` is given; Risky fixes also require `-MaxRisk Risky`.
 
@@ -51,7 +51,7 @@ Moderate and Risky fixes ask for confirmation unless `-Yes` is given; Risky fixe
 - Windows Update services state
 - Third-party antivirus and known upgrade blockers (registry uninstall list)
 - BitLocker protection and recovery-key protector presence
-- Whether the BCD store can be cloned (the same operation setup fails on at "Update Boot Code")
+- Whether the BCD store can be cloned (the same operation setup fails on at "Update Boot Code"), and which BCD values point at objects that no longer exist
 - EFI system partition size (small ESP is a classic `0x800F0922` cause) and recovery partition
 - Upgrade-blocking policies (`TargetReleaseVersion`, defer/pause values)
 - USB storage attached, upgrade leftovers (`$WINDOWS.~BT`, `$WINDOWS.~WS`, `Windows.old`)
