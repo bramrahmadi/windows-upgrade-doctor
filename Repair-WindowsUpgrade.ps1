@@ -1515,6 +1515,20 @@ function Invoke-FixPlan {
 
 #region Report
 
+function Get-UniqueLogName {
+    # Builds a collision-free file name from the last three folders of the path,
+    # e.g. C:\$WINDOWS.~BT\Sources\Panther\setupact.log -> _WINDOWS.~BT-Sources-Panther-setupact.log
+    param([string]$FullName)
+    $segments = @()
+    $dirInfo = Split-Path $FullName -Parent
+    for ($i = 0; $i -lt 3 -and $dirInfo; $i++) {
+        $segments = @((Split-Path $dirInfo -Leaf)) + $segments
+        $dirInfo = Split-Path $dirInfo -Parent
+    }
+    $prefix = ($segments -join '-') -replace '[^A-Za-z0-9\-\.]', '_'
+    return ($prefix + '-' + (Split-Path $FullName -Leaf))
+}
+
 function Save-SetupLogs {
     $dir = Join-Path $script:OutputDir 'SetupLogs'
     $sources = @()
@@ -1532,12 +1546,7 @@ function Save-SetupLogs {
         if (Test-Path -LiteralPath $src -PathType Leaf) { $files = @(Get-Item -LiteralPath $src) }
         else { $files = @(Get-ChildItem -LiteralPath $src -File -Filter '*.log' -ErrorAction SilentlyContinue | Where-Object { $_.Name -match '(?i)setup|mig|rollback' }) }
         foreach ($f in $files) {
-            # keep the last three folders in the name so different Panther sources don't collide
-            $segments = @()
-            $dirInfo = $f.Directory
-            for ($i = 0; $i -lt 3 -and $dirInfo; $i++) { $segments.Insert(0, $dirInfo.Name); $dirInfo = $dirInfo.Parent }
-            $prefix = ($segments -join '-') -replace '[^A-Za-z0-9\-\.]', '_'
-            $target = Join-Path $dir ($prefix + '-' + $f.Name)
+            $target = Join-Path $dir (Get-UniqueLogName $f.FullName)
             try { Copy-Item -LiteralPath $f.FullName -Destination $target -Force -ErrorAction Stop; $copied++ } catch { }
         }
     }

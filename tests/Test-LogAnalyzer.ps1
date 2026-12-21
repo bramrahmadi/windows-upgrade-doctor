@@ -58,6 +58,13 @@ Add-Finding -Id 'DUP-TEST' -Severity 'Info' -Title 'once'
 Add-Finding -Id 'DUP-TEST' -Severity 'Info' -Title 'twice'
 Assert-True ($script:Findings.Count -eq ($before + 1)) 'duplicate finding ids are ignored'
 
+# --- unique setup-log file names ------------------------------------------
+$n1 = Get-UniqueLogName '/mnt/bt/$WINDOWS.~BT/Sources/Panther/setupact.log'
+$n2 = Get-UniqueLogName '/mnt/ws/$WINDOWS.~WS/Sources/Panther/setupact.log'
+Assert-True ($n1 -ne $n2) 'log names from different Panther sources do not collide'
+Assert-True ($n1 -match 'setupact\.log$') 'log name keeps the original file name'
+Assert-True ($n1 -notmatch '[\\/:*?"<>|\$]') 'log name has no characters invalid on Windows'
+
 # --- fix registry sanity --------------------------------------------------
 foreach ($fixId in $script:FixRegistry.Keys) {
     $fixDef = $script:FixRegistry[$fixId]
