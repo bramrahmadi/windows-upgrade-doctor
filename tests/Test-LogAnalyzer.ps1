@@ -129,6 +129,15 @@ $missing = @($refInfo.References | Where-Object { -not $refInfo.Identifiers.Cont
 Assert-True (($missing -join ',') -eq 'inherit,recoverysequence,toolsdisplayorder') 'computes references to missing objects'
 Assert-True ($script:FixRegistry['RemoveDanglingBcdReferences'].Risk -eq 'Risky') 'dangling BCD cleanup is a risky fix'
 
+# --- fix plan --------------------------------------------------------------
+$script:Findings = @([pscustomobject]@{ Id = 'T1'; Severity = 'Warning'; Area = ''; Title = 't'; Detail = ''; Advice = ''; FixIds = @('SfcScan', 'SfcScan') })
+$plan = @(Get-FixPlan)
+Assert-True (($plan -join ',') -eq 'SfcScan') 'fix plan deduplicates and follows findings'
+$SetupPath = 'C:\fake\setup.exe'
+$plan = @(Get-FixPlan)
+Assert-True ($plan[-1] -eq 'StartUpgradeRetry') 'retry is added last when -SetupPath is given'
+$SetupPath = ''
+
 Write-Host ''
 if ($script:Failed -gt 0) {
     Write-Host ($script:Failed.ToString() + ' test(s) FAILED') -ForegroundColor Red

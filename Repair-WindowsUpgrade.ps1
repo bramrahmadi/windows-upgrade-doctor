@@ -1736,7 +1736,7 @@ function Show-FixPlan {
     Write-Info ('Apply: .\Repair-WindowsUpgrade.ps1 -Fix -MaxRisk ' + $MaxRisk)
 }
 
-function Invoke-FixPlan {
+function Get-FixPlan {
     $seen = @{}
     $plan = @()
     foreach ($finding in $script:Findings) {
@@ -1746,6 +1746,15 @@ function Invoke-FixPlan {
             if ($script:FixRegistry.Contains($fixId)) { $plan += $fixId }
         }
     }
+    # Retry is not attached to a finding: it runs last, only when an installer is given.
+    if ($SetupPath -and -not $seen.ContainsKey('StartUpgradeRetry')) {
+        $plan += 'StartUpgradeRetry'
+    }
+    return $plan
+}
+
+function Invoke-FixPlan {
+    $plan = @(Get-FixPlan)
     if ($plan.Count -eq 0) { Write-Info 'No fixes to apply.'; return }
     foreach ($fixId in $plan) {
         $fix = $script:FixRegistry[$fixId]
