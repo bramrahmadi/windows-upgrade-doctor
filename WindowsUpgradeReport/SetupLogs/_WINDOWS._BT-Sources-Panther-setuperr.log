@@ -1,0 +1,119 @@
+﻿2026-12-17 20:30:21, Error                 MOUPG  CMoSetupOneSettingsHelperT<class CEmptyType>::GetSettingsParameters(205): Result = 0x8000000A
+2026-12-17 20:31:25, Error                        CMoUpdateOneSettingsHelper::GetSettingsParameters(229): Result = 0x8000000A
+2026-12-17 20:31:25, Error                        CMoUpdateOneSettingsHelper::GetSettingsParameters(229): Result = 0x8000000A
+2026-12-17 20:32:03, Error                 MOUPG  CDlpActionImpl<class CDlpErrorImpl<class CDlpObjectInternalImpl<class CUnknownImpl<class IMoSetupDlpAction> > > >::Suspend(1291): Result = 0xC1800104[gle=0x00000002]
+2026-12-17 20:32:03, Error                 MOUPG  CDlpTask::CheckUserInterruptEx(3094): Result = 0x800704D3
+2026-12-17 20:32:03, Error                 MOUPG  CDlpTask::CheckUserInterrupt(3147): Result = 0x800704D3
+2026-12-17 20:32:03, Error                 MOUPG  CSetupManager::ExecuteInstallMode(1232): Result = 0x800705BB
+2026-12-17 20:32:03, Error                 MOUPG  CSetupManager::ExecuteDownlevelMode(688): Result = 0x800705BB
+2026-12-17 20:32:03, Error                 MOUPG  CSetupManager::Execute(392): Result = 0x800705BB
+2026-12-17 20:32:03, Error                 MOUPG  CSetupHost::Execute(564): Result = 0x800705BB
+2026-12-17 20:32:16, Error                 MOUPG  CMoSetupOneSettingsHelperT<class CEmptyType>::GetSettingsParameters(205): Result = 0x8000000A
+2026-12-17 20:34:22, Error                        CMoUpdateOneSettingsHelper::GetSettingsParameters(229): Result = 0x8000000A
+2026-12-17 20:34:23, Error                        CMoUpdateOneSettingsHelper::GetSettingsParameters(229): Result = 0x8000000A
+2026-12-17 20:34:48, Error                        CMoUpdateOneSettingsHelper::GetSettingsParameters(229): Result = 0x8000000A
+2026-12-17 20:38:19, Error                        CMoUpdateOneSettingsHelper::GetSettingsParameters(229): Result = 0x8000000A
+2026-12-17 20:38:20, Error                        CMoUpdateOneSettingsHelper::GetSettingsParameters(229): Result = 0x8000000A
+2026-12-17 20:38:48, Error                        CProgressHandler::OnExpanderProgress(643): Result = 0x80070490
+2026-12-17 20:39:56, Error                        CProgressHandler::OnExpanderProgress(643): Result = 0x80070490
+2026-12-17 20:39:57, Error                        CProgressHandler::OnExpanderProgress(643): Result = 0x80070490
+2026-12-17 21:21:21, Error                        CMoUpdateOneSettingsHelper::GetSettingsParameters(229): Result = 0x8000000A
+2026-12-17 21:21:21, Error                        CMoUpdateOneSettingsHelper::GetSettingsParameters(229): Result = 0x8000000A
+2026-12-17 21:21:43, Error                        CMoUpdateOneSettingsHelper::GetSettingsParameters(229): Result = 0x8000000A
+2026-12-17 21:35:41, Error                 DU     DU::CDUSession::Search: Failed to set WU internal configuration property for targeted scans. hr = 0x80070057
+2026-12-17 21:35:42, Error                 DU     DU::CDUSession::BuildSearchCriteria: Caller profile search criterion is not supported. hr = 0x80070032
+2026-12-17 21:35:42, Error                 DU     DU::CDUSession::Search: Failed to build the search criteria. hr = 0x80070032
+2026-12-17 21:37:22, Error                 CONX   aeinv: ERROR,File::QueryUsn,2299,Exception: 0x80070001 onecore\internal\base\inc\appcompat\inventory\file.cpp(2242)\aeinv.dll!00007FFD9E4BD7AF: (caller: 00007FFD9E47D68D) Exception(19) tid(d5ac) 80070001 Incorrect function.##
+
+2026-12-17 21:37:22, Error                 CONX   aeinv: ERROR,File::QueryUsn,2299,Exception: 0x80070001 onecore\internal\base\inc\appcompat\inventory\file.cpp(2242)\aeinv.dll!00007FFD9E4BD7AF: (caller: 00007FFD9E47D68D) Exception(20) tid(d5ac) 80070001 Incorrect function.##
+
+2026-12-17 21:37:28, Error                 CONX   acmigration: ERROR,AcmMatchPluginExecuteInternal,143,Plugin not registered [ETWMatchingPlugin].
+
+2026-12-17 21:37:33, Error                 CONX   acmigration: ERROR,AcmMatchPluginExecuteInternal,143,Plugin not registered [ETWMatchingPlugin].
+
+2026-12-17 22:08:52, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:08:52, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQL$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:08:52, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:10:09, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:10:09, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\MSSQL$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:10:09, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:10:20, Error                 SP         pSPRemoveUpgradeRegTree: failed to delete reg tree HKLM\SYSTEM\Setup\Upgrade[gle=0x00000005]
+2026-12-17 22:12:38, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:12:38, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQL$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:12:38, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:12:47, Error      [0x080831] MIG        CSIAgent: Invalid xml format: FormatException: "script" attribute is mandatory. class Mig::CMXEMerge *__cdecl Mig::CMXEMigrationXml::LoadMerge(class UnBCL::XmlNode *,int,class Mig::CMXEMigrationXml *,class Mig::CMXEXmlComponent *)
+2026-12-17 22:19:33, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:19:34, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQL$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:19:34, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:31:12, Error      [0x0808fe] MIG    Plugin {ff9c714f-b864-4f43-ae39-ec07d7385abe}: Skipping device 'USB\VID_076B&PID_5427&MI_01\8&8efafde&0&0001' without driver.
+2026-12-17 22:31:38, Error      [0x0808fe] MIG    Plugin {ff9c714f-b864-4f43-ae39-ec07d7385abe}: BthMigLib: BthMig(V:2 T:1): This device is not a personal device, will check to see if authenticated
+2026-12-17 22:33:42, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:33:42, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQL$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 22:33:42, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 23:14:50, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 23:14:50, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\MSSQL$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 23:14:51, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 23:45:03, Error      [0x0808fe] MIG    Plugin {0b23c863-4410-4153-8733-a60c9b1990fb}: TableTextServiceMig!RemoveObsoleteCHSHKLMRegkey - fail to open regkey (software\Microsoft\CTF\TIP\{E429B25A-E5D3-4D1F-9BE3-0C608477E3A1}\LanguageProfile\0x00000804) = 2
+2026-12-17 23:45:03, Error      [0x0808fe] MIG    Plugin {0b23c863-4410-4153-8733-a60c9b1990fb}: TableTextServiceMig!ApplySuccess() remove HKLM Registries error
+2026-12-17 23:45:05, Error      [0x0808fe] MIG    Plugin {ee036dc0-f9b7-4d2d-bb94-3dd3102c5804}: BRIDGEMIG: ParseRegistryIfBridgeExists: offline key (new) = '$OFFLINE_RW_810A4DCA$SYSTEM\Setup\Upgrade\Bridge'
+2026-12-17 23:45:05, Error      [0x0808fe] MIG    Plugin {ee036dc0-f9b7-4d2d-bb94-3dd3102c5804}: BRIDGEMIG: ParseRegistryIfBridgeExists: query bridge presence key failed 0x139f, bridge present = 0
+2026-12-17 23:45:06, Error      [0x08038d] MIG            Failure while calling IPostApply->ApplySuccess for Plugin={ServerPath="Microsoft-Windows-DirectoryServices-ADAM-Client\adammigrate.dll", CLSID={43CCF250-2A74-48c6-9620-FC312EC475D6}, ThreadingModel=Apartment, ExceptionHandling=Default}. Error: 0x80070002
+2026-12-17 23:45:06, Error                 SP             Error READ, 0x00000002 while gathering/applying object: apply-success, Action,CMXEXmlPlugin,C:\$WINDOWS.~BT\Sources\ReplacementManifests,Microsoft-Windows-DirectoryServices-ADAM-Client\adammigrate.dll,{43CCF250-2A74-48c6-9620-FC312EC475D6},Apartment,Default. Will return 2[gle=0x000000cb]
+2026-12-17 23:45:06, Error      [0x0808fe] MIG    Plugin {8707fcd0-e62a-4451-b224-7707ffe1c286}: WinsockMig: Namespace catalog is not equal so integration is required
+
+2026-12-17 23:45:06, Error      [0x0808fe] MIG    Plugin {8707fcd0-e62a-4451-b224-7707ffe1c286}: WinsockMig: Upgrade of NSPs is now disabled when in offline mode
+
+2026-12-17 23:45:25, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 23:45:25, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\MSSQL$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 23:45:25, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-17 23:48:41, Error      [0x0808fe] MIG    Plugin {0b23c863-4410-4153-8733-a60c9b1990fb}: TableTextServiceMig!RemoveObsoleteCHSHKLMRegkey - fail to open regkey (software\Microsoft\CTF\TIP\{E429B25A-E5D3-4D1F-9BE3-0C608477E3A1}\LanguageProfile\0x00000804) = 2
+2026-12-17 23:48:41, Error      [0x0808fe] MIG    Plugin {0b23c863-4410-4153-8733-a60c9b1990fb}: TableTextServiceMig!ApplySuccess() remove HKLM Registries error
+2026-12-18 00:01:21, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-18 00:01:21, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\MSSQL$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-18 00:01:21, Error      [0x0803b6] MIG        Can't retrieve group information for user NT SERVICE\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-18 00:01:24, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-18 00:01:24, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQL$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-18 00:01:24, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-18 00:01:28, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\SQLTELEMETRY$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-18 00:01:28, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQL$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-18 00:01:28, Error      [0x0803b6] MIG            Can't retrieve group information for user NT SERVICE\MSSQLFDLauncher$SQLEXPRESS. NetUserGetLocalGroups failed 0x000008AD
+2026-12-18 00:02:50, Error                 IBSLIB     BCD: BcdCopyObjectEx: Failed to get object description Flags: 0x4 Status: c0000034[gle=0x00000002]
+2026-12-18 00:02:50, Error                 IBSLIB     BCD: BcdCopyObjectEx: Failed to copy object. Target: {6efb52bf-1766-41db-a6b3-0ee5eff72bd7} Flags: 0x4 Status: c0000034[gle=0x00000002]
+2026-12-18 00:02:50, Error                 IBSLIB     BCD: BcdCopyObjectEx: Failed to copy object. Target: {0e26c30c-cc7c-11ee-b30b-9f83f508dcfa} Flags: 0x4 Status: c0000034[gle=0x00000002]
+2026-12-18 00:02:50, Error                 IBSLIB     BCD: Failed to clone store. Status: c0000034[gle=0x00000002]
+2026-12-18 00:02:50, Error                 IBSLIB     BCD: BcdExportStore: Failed clone BCD to \??\C:\$WINDOWS.~BT\Sources\Rollback\EFI\Microsoft\Boot\BCD. Status: c0000034[gle=0x00000002]
+2026-12-18 00:02:50, Error                 IBSLIB     OSRollbackService::CBootFilesRestoreCheckpoint::Finalize: Failed to backup BCD database from "D:\EFI\Microsoft\Boot\BCD" to "C:\$WINDOWS.~BT\Sources\Rollback\EFI\Microsoft\Boot\BCD".[gle=0x00000002]
+2026-12-18 00:02:50, Error      [0x064199] IBSLIB     SetCheckpoint(WinPEBootFilesPreserveCheckpoint): threw exception.: class RollbackException: RollbackException: Error(2), CSystemVolumeSelectionCheckpoint: Failed to backup BCD database. void __cdecl OSRollbackService::CBootFilesRestoreCheckpoint::Finalize(const unsigned short *,struct OSRollbackService::ICheckpointParameters *)[gle=0x00000002]
+2026-12-18 00:02:50, Error      [0x06418a] IBSLIB     RollbackSetCheckpoint(WinPEBootFilesPreserveCheckpoint): threw exception.: class RollbackException: RollbackException: Error(2), CSystemVolumeSelectionCheckpoint: Failed to backup BCD database. void __cdecl OSRollbackService::CCheckpointImpressario::SetCheckpoint(const unsigned short *,struct OSRollbackService::ICheckpointParameters *)
+void __cdecl OSRollbackService::CBootFilesRestoreCheckpoint::Finalize(const unsigned short *,struct OSRollbackService::ICheckpointParameters *)[gle=0x00000002]
+2026-12-18 00:02:50, Error      [0x06414e] IBSLIB     RollbackSetCheckpoint(WinPEBootFilesPreserveCheckpoint) failed. Disabling Rollback.[gle=0x00000002]
+2026-12-18 00:02:50, Error                 SP         Error setting OS Switch Rollback checkpoint[gle=0x00000002]
+2026-12-18 00:02:51, Error                 IBSLIB     BCD: BcdCopyObjectEx: Failed to get object description Flags: 0x4 Status: c0000034[gle=0x00000002]
+2026-12-18 00:02:51, Error                 IBSLIB     BCD: BcdCopyObjectEx: Failed to copy object. Target: {6efb52bf-1766-41db-a6b3-0ee5eff72bd7} Flags: 0x4 Status: c0000034[gle=0x00000002]
+2026-12-18 00:02:51, Error                 IBSLIB     BCD: BcdCopyObjectEx: Failed to copy object. Target: {0e26c30c-cc7c-11ee-b30b-9f83f508dcfa} Flags: 0x4 Status: c0000034[gle=0x00000002]
+2026-12-18 00:02:51, Error                 IBSLIB     BCD: Failed to clone store. Status: c0000034[gle=0x00000002]
+2026-12-18 00:02:51, Error                 IBSLIB     BCD: BcdExportStore: Failed clone BCD to \??\C:\$WINDOWS.~BT\Sources\Rollback\EFI\Microsoft\Boot\BCD. Status: c0000034[gle=0x00000002]
+2026-12-18 00:02:51, Error                 IBSLIB     OSRollbackService::CBootFilesRestoreCheckpoint::Finalize: Failed to backup BCD database from "D:\EFI\Microsoft\Boot\BCD" to "C:\$WINDOWS.~BT\Sources\Rollback\EFI\Microsoft\Boot\BCD".[gle=0x00000002]
+2026-12-18 00:02:51, Error      [0x064199] IBSLIB     SetCheckpoint(WinPEBootFilesPreserveCheckpoint): threw exception.: class RollbackException: RollbackException: Error(2), CSystemVolumeSelectionCheckpoint: Failed to backup BCD database. void __cdecl OSRollbackService::CBootFilesRestoreCheckpoint::Finalize(const unsigned short *,struct OSRollbackService::ICheckpointParameters *)[gle=0x00000002]
+2026-12-18 00:02:51, Error      [0x06418a] IBSLIB     RollbackSetCheckpoint(WinPEBootFilesPreserveCheckpoint): threw exception.: class RollbackException: RollbackException: Error(2), CSystemVolumeSelectionCheckpoint: Failed to backup BCD database. void __cdecl OSRollbackService::CCheckpointImpressario::SetCheckpoint(const unsigned short *,struct OSRollbackService::ICheckpointParameters *)
+void __cdecl OSRollbackService::CBootFilesRestoreCheckpoint::Finalize(const unsigned short *,struct OSRollbackService::ICheckpointParameters *)[gle=0x00000002]
+2026-12-18 00:02:51, Error      [0x06414e] IBSLIB     RollbackSetCheckpoint(WinPEBootFilesPreserveCheckpoint) failed. Disabling Rollback.[gle=0x00000002]
+2026-12-18 00:02:51, Error                 SP         Error setting OS Switch Rollback checkpoint[gle=0x00000002]
+2026-12-18 00:02:51, Error                 SP     Operation failed: Update Boot Code. Error: 0x80004005[gle=0x000000b7]
+2026-12-18 00:02:51, Error                 SP     ExecuteOperations: Main operation execution failed. Error: 0x80004005
+2026-12-18 00:02:51, Error                 SP     ExecuteOperations: Failed execution phase Finalize. Error: 0x80004005
+2026-12-18 00:02:51, Error                 MOUPG  MoSetupPlatform: Finalize reported failure![gle=0x80004005]
+2026-12-18 00:02:51, Error                 MOUPG  MoSetupPlatform: Using action error code: [0x80004005][gle=0x80004005]
+2026-12-18 00:02:51, Error                 MOUPG  CDlpActionFinalize::ExecuteSetupPlatformFinalize(1412): Result = 0x80004005[gle=0x80004005]
+2026-12-18 00:02:51, Error                 MOUPG  CDlpActionFinalize::ExecuteRoutine(597): Result = 0x80004005[gle=0x80004005]
+2026-12-18 00:02:52, Error                 MOUPG  CDlpActionImpl<class CDlpErrorImpl<class CDlpObjectInternalImpl<class CUnknownImpl<class IMoSetupDlpAction> > > >::Execute(502): Result = 0x80004005
+2026-12-18 00:02:52, Error                 MOUPG  CDlpTask::ExecuteAction(3334): Result = 0x80004005
+2026-12-18 00:02:52, Error                 MOUPG  CDlpTask::ExecuteActions(3487): Result = 0x80004005
+2026-12-18 00:02:52, Error                 MOUPG  CDlpTask::Execute(1643): Result = 0x80004005
+2026-12-18 00:02:52, Error                 MOUPG  CSetupManager::ExecuteTask(3433): Result = 0x80004005
+2026-12-18 00:02:52, Error                 MOUPG  CSetupManager::ExecuteTask(3395): Result = 0x80004005
+2026-12-18 00:02:52, Error                 MOUPG  CSetupManager::ExecuteInstallMode(1355): Result = 0x80004005
+2026-12-18 00:02:52, Error                 MOUPG  CSetupManager::ExecuteDownlevelMode(691): Result = 0x80004005
+2026-12-18 00:02:58, Error                 MOUPG  CSetupManager::Execute(395): Result = 0x80004005
+2026-12-18 00:02:58, Error                 MOUPG  CSetupHost::Execute(565): Result = 0x80004005
+2026-12-18 00:04:28, Error                 MOUPG  CSetupHost::ExecuteDiagnosticAnalysis(1912): Result = 0x800705B4
