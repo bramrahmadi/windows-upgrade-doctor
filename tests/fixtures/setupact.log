@@ -3,3 +3,4 @@
 2026-12-20 10:10:02, Error                 Operation failed with 0xC1900101 - 0x20017
 2026-12-20 10:10:03, Error                 The installation failed in the SAFE_OS phase with an error during BOOT operation. 0xC1900101
 2026-12-20 10:12:33, Error                 Failed to migrate: ntfs.sys access error 0x80070005
+2026-12-20 10:13:00, Error                 Failed to resize pagefile.sys, error 0x80070070

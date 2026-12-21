@@ -1014,6 +1014,7 @@ function Get-SetupLogFindings {
             if ($line -match '(?i)fail|error|cannot|unable|incompatib|block|migrat|rollback|corrupt') {
                 foreach ($m in [regex]::Matches($line, '(?i)\b([A-Za-z0-9_\-]+\.sys)\b')) {
                     $drv = $m.Groups[1].Value.ToLower()
+                    if ($drv -in @('pagefile.sys', 'swapfile.sys', 'hiberfil.sys')) { continue }
                     if (-not $result.Drivers.ContainsKey($drv)) { $result.Drivers[$drv] = @{ Count = 0; Samples = @() } }
                     $entry = $result.Drivers[$drv]
                     $entry['Count'] = $entry['Count'] + 1
