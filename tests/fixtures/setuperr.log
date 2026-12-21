@@ -1,0 +1,4 @@
+2026-12-20 10:11:22, Error                 CSetupManager::ExecuteInstallMode(939): Returning exit code: [0x800F0922]
+2026-12-20 10:11:22, Error                 CSetupManager::InstallWindows(409): Failed to install upgrade.
+2026-12-20 10:12:01, Error                 MIG     Error 0x80070490 while migrating data for driver mydumbdriver.sys
+2026-12-20 10:12:05, Error                 MIG     Cannot migrate driver: \SystemRoot\System32\drivers\mydumbdriver.sys
