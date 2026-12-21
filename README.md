@@ -36,9 +36,9 @@ Useful extras: `-SkipSlowChecks` (skip DISM ScanHealth and SFC verify), `-Output
 
 | Level | What runs |
 |---|---|
-| **Safe** | Free disk space and clear upgrade/update caches, restore Windows Update service startup types, reset Windows Update components, `sfc /scannow`, DISM restore-health, read-only volume scan, create a restore point |
+| **Safe** | Free disk space and clear upgrade/update caches, restore Windows Update service startup types, reset Windows Update components, `sfc /scannow`, DISM restore-health, read-only volume scan, create a restore point, back up the BCD store |
 | **Moderate** | Schedule `chkdsk /f` (offline repair at next boot), component store cleanup, clear stuck pending-reboot flags (registry backup first), remove upgrade-blocking/pinning policies (backup first), suspend BitLocker for 2 reboots |
-| **Risky** | Uninstall detected blocking software (AV, vendor utilities), remove suspect OEM driver packages named in the logs (per-driver confirmation), retry the upgrade with your `setup.exe` |
+| **Risky** | Uninstall detected blocking software (AV, vendor utilities), remove suspect OEM driver packages named in the logs (per-driver confirmation), rebuild the EFI boot files with `bcdboot` (typed confirmation, BCD backed up first), retry the upgrade with your `setup.exe` |
 
 Moderate and Risky fixes ask for confirmation unless `-Yes` is given; Risky fixes also require `-MaxRisk Risky`.
 
@@ -51,12 +51,14 @@ Moderate and Risky fixes ask for confirmation unless `-Yes` is given; Risky fixe
 - Windows Update services state
 - Third-party antivirus and known upgrade blockers (registry uninstall list)
 - BitLocker protection and recovery-key protector presence
+- Whether the BCD store can be cloned (the same operation setup fails on at "Update Boot Code")
 - EFI system partition size (small ESP is a classic `0x800F0922` cause) and recovery partition
 - Upgrade-blocking policies (`TargetReleaseVersion`, defer/pause values)
 - USB storage attached, upgrade leftovers (`$WINDOWS.~BT`, `$WINDOWS.~WS`, `Windows.old`)
 - Setup processes still running
 - RAM configuration and BIOS age (memory instability is a prime suspect when the error code keeps changing)
 - The setup logs (`setuperr.log`, `setupact.log`, rollback logs) and Windows Update/Setup event history
+- Known log patterns that pin a cause even behind a generic code, e.g. BCD clone failures (`c0000034`), `Update Boot Code` failures, pending file-rename interference
 - Error-code knowledge base: `0xC1900101` (with `0x...` phase subcodes), `0x80070070`, `0x80070005`, `0x80073712`, `0x800F0922`, `0x800F081F`, `0x800F0831`, `0xC1900208`, `0xC1900209`, `0xC1900200`, `0xC1900204`, `0xC1900201`, `0x80240017`, `0x8007000D`, `0x8007025D`, `0x80070570`, `0x8007001F`, `0x8007002C`, `0x80004005`, `0x80096004`, `0x80073D02`, `0x80070490`, `0x80070003`, `0xC000000F`, `0xE0000100`
 - Deep checks (slow, skippable): component store health, SFC verify
 
@@ -94,3 +96,4 @@ Fixtures live in `tests/fixtures/` (a synthetic Panther log pair with a driver m
 - The known-blocker software list and driver-name extraction are heuristics - they point at suspects, they do not prove guilt.
 - The CPU-supported check is a report, not an authoritative verdict; compare against Microsoft's supported CPU list.
 - `0x800F0922` caused by a too-small EFI partition needs a manual partition change; the script only detects and advises.
+- The BCD rebuild (`bcdboot`) is a Risky fix: it needs the EFI partition to have a drive letter, the BitLocker recovery key should be available, and on multi-boot machines it only rebuilds the entry for the running Windows.

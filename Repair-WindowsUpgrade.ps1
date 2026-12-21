@@ -268,6 +268,22 @@ $script:SubCodeKb = @{
     '0x5000F' = @{ Phase = 'PRE_OOBE'; Hint = 'Failure before OOBE - often a driver or a device.' }
 }
 
+# Patterns in setup logs that pin a specific failure even when the error code is generic.
+$script:LogPatternKb = @(
+    @{ Id = 'BCD-CLONE'; Regex = '(?i)BcdCopyObjectEx|Failed clone BCD|BcdExportStore|Failed to backup BCD database'
+        Severity = 'Critical'; Title = 'BCD store cannot be cloned by setup'
+        Advice = 'Setup will fail at "Update Boot Code" with 0x80004005. Back up the BCD (Safe fix), then rebuild the boot files with bcdboot on the EFI partition (Risky fix). Keep the BitLocker recovery key available.'
+        FixIds = @('BackupBcd', 'RepairBcd') }
+    @{ Id = 'BOOT-CODE'; Regex = '(?i)Operation failed: Update Boot Code'
+        Severity = 'Critical'; Title = 'Setup failed while updating the boot code'
+        Advice = 'Usually a BCD problem or antivirus tampering. Back up the BCD and rebuild the boot files; also retry with third-party AV disabled.'
+        FixIds = @('BackupBcd', 'RepairBcd', 'UninstallBlockingSoftware') }
+    @{ Id = 'PENDING-RENAME'; Regex = '(?i)enumerating pending file rename operations'
+        Severity = 'Warning'; Title = 'Pending file rename operations interfered with setup'
+        Advice = 'Reboot first; if a pending operation is stuck, clear it (Moderate fix).'
+        FixIds = @('ClearPendingReboot') }
+)
+
 #endregion Knowledge base: error codes
 
 #region Console and finding helpers
@@ -725,6 +741,30 @@ function Check-SystemPartitions {
     }
 }
 
+function Check-Bcd {
+    if (-not $script:IsAdmin) {
+        Add-Finding -Id 'BCD-SKIP' -Severity 'Info' -Area 'Boot configuration' -Title 'BCD check needs an elevated shell - skipped.'
+        return
+    }
+    if (-not (Get-Command bcdedit.exe -ErrorAction SilentlyContinue)) { return }
+    # Exporting the store is the same read-only clone operation setup fails on,
+    # so a failing export reproduces the "Update Boot Code" failure safely.
+    $tmp = Join-Path $env:TEMP ('bcd-check-' + [guid]::NewGuid().ToString('N'))
+    $out = & bcdedit.exe /export $tmp 2>&1 | Out-String
+    $code = $LASTEXITCODE
+    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+    if ($code -ne 0) {
+        Add-Finding -Id 'BCD-EXPORT' -Severity 'Critical' -Area 'Boot configuration' `
+            -Title 'BCD store cannot be cloned - the upgrade will fail at "Update Boot Code"' `
+            -Detail (($out -split "`r?`n" | Where-Object { $_ -match '\S' } | Select-Object -First 3) -join ' ') `
+            -Advice 'A stale or corrupt BCD entry blocks setup. Back up the BCD, then rebuild the boot files: bcdboot C:\Windows /s <EFI partition> /f UEFI. Keep the BitLocker recovery key available.' `
+            -FixIds @('BackupBcd', 'RepairBcd')
+    }
+    else {
+        Add-Finding -Id 'BCD-OK' -Severity 'Info' -Area 'Boot configuration' -Title 'BCD store clones cleanly.'
+    }
+}
+
 function Check-UpgradePolicies {
     $paths = @(
         'HKLM:\SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate',
@@ -979,12 +1019,13 @@ function Get-SetupLogFindings {
         [int]$TailLines = 4000
     )
     $result = [pscustomobject]@{
-        Files      = @()
-        Codes      = @{}
-        SubCodes   = @{}
-        Drivers    = @{}
-        AvMentions = @{}
-        LastErrors = @()
+        Files       = @()
+        Codes       = @{}
+        SubCodes    = @{}
+        Drivers     = @{}
+        AvMentions  = @{}
+        PatternHits = @{}
+        LastErrors  = @()
     }
     $lastErrors = New-Object System.Collections.Generic.List[string]
     $avNames = @('avast', 'avg', 'kaspersky', 'bitdefender', 'eset', 'mcafee', 'norton', 'symantec', 'sophos', 'trend micro', 'ahnlab', 'zonealarm', 'comodo', 'sentinel', 'safenet')
@@ -1025,6 +1066,14 @@ function Get-SetupLogFindings {
                         if (-not $result.AvMentions.ContainsKey($av)) { $result.AvMentions[$av] = 0 }
                         $result.AvMentions[$av] = $result.AvMentions[$av] + 1
                     }
+                }
+            }
+            foreach ($patternKb in $script:LogPatternKb) {
+                if ($line -match $patternKb.Regex) {
+                    if (-not $result.PatternHits.ContainsKey($patternKb.Id)) { $result.PatternHits[$patternKb.Id] = @{ Count = 0; Sample = '' } }
+                    $entry = $result.PatternHits[$patternKb.Id]
+                    $entry['Count'] = $entry['Count'] + 1
+                    if (-not $entry['Sample']) { $entry['Sample'] = $trim }
                 }
             }
             if ($line -match '(?i)\berror\b' -or $line -match '0x[0-9A-Fa-f]{8}') {
@@ -1106,6 +1155,15 @@ function Check-SetupLogs {
             -Title ('Antivirus named in the logs: ' + ($names -join ', ')) `
             -Advice 'Uninstall or update that AV before retrying.' `
             -FixIds @('UninstallBlockingSoftware')
+    }
+    foreach ($hitId in $analysis.PatternHits.Keys) {
+        $kb = $script:LogPatternKb | Where-Object { $_.Id -eq $hitId } | Select-Object -First 1
+        if (-not $kb) { continue }
+        $entry = $analysis.PatternHits[$hitId]
+        $detail = ('Detected x{0}. Last: {1}' -f $entry['Count'], $entry['Sample'])
+        if ($detail.Length -gt 400) { $detail = $detail.Substring(0, 400) + '...' }
+        Add-Finding -Id ('LOG-' + $kb.Id) -Severity $kb.Severity -Area 'Setup logs' `
+            -Title $kb.Title -Detail $detail -Advice $kb.Advice -FixIds $kb.FixIds
     }
     if ($analysis.LastErrors.Count -gt 0) {
         Add-Finding -Id 'LOG-LAST-ERRORS' -Severity 'Info' -Area 'Setup logs' `
@@ -1422,6 +1480,57 @@ function Invoke-StartUpgradeRetry {
     else { Write-Warn 'Setup did not complete; check the new Panther logs and run this script again.' }
 }
 
+function Invoke-BackupBcd {
+    $dir = Join-Path $script:OutputDir 'bcd-backup'
+    if (-not (Test-Path $dir)) { New-Item -Path $dir -ItemType Directory -Force | Out-Null }
+    $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+    $enumFile = Join-Path $dir ('bcdedit-enum-all-' + $stamp + '.txt')
+    & bcdedit.exe /enum all /v 2>&1 | Out-File -FilePath $enumFile -Encoding UTF8
+    Write-Info ('  BCD inventory saved to ' + $enumFile)
+    $exportFile = Join-Path $dir ('bcd-export-' + $stamp)
+    $out = & bcdedit.exe /export $exportFile 2>&1 | Out-String
+    if ($LASTEXITCODE -eq 0) {
+        Write-Ok ('BCD exported to ' + $exportFile)
+    }
+    else {
+        Write-Warn ('bcdedit /export failed: ' + (($out -split "`r?`n" | Where-Object { $_ -match '\S' } | Select-Object -First 2) -join ' '))
+        # fallback: save the mounted BCD hive itself
+        $hive = Join-Path $dir ('bcd-hive-' + $stamp + '.hive')
+        & reg.exe save 'HKLM\BCD00000000' $hive /y 2>&1 | Out-Null
+        if ($LASTEXITCODE -eq 0) { Write-Ok ('BCD hive saved to ' + $hive) }
+        else { Write-Warn 'Could not save the BCD hive either - copy the BCD file from the EFI partition manually.' }
+    }
+}
+
+function Invoke-RepairBcd {
+    $esp = @(Get-Partition -ErrorAction Stop | Where-Object { $_.GptType -eq '{c12a7328-f81f-11d2-ba4b-00a0c93ec93b}' })
+    if ($esp.Count -eq 0) { throw 'No EFI system partition found (legacy BIOS system?) - repair manually with bootrec.' }
+    $espPart = $esp | Where-Object { $_.DriveLetter -and [int][char]$_.DriveLetter -ne 0 -and (Test-Path ((($_.DriveLetter.ToString()) + ':\') + 'EFI\Microsoft\Boot')) } | Select-Object -First 1
+    if (-not $espPart) { $espPart = $esp | Where-Object { $_.DriveLetter -and [int][char]$_.DriveLetter -ne 0 } | Select-Object -First 1 }
+    if (-not $espPart) {
+        throw 'The EFI system partition has no drive letter. Assign one in diskpart (select partition / assign letter=X), then re-run.'
+    }
+    $espLetter = $espPart.DriveLetter.ToString() + ':'
+    Write-Warn ('Rebuilding boot files on ' + $espLetter + ' (EFI). Make sure the BitLocker recovery key is available.')
+    if (-not $script:AssumeYes) {
+        $answer = Read-HostSafe 'Type REBUILD to continue'
+        if ($answer -ne 'REBUILD') { Write-Info 'Skipped.'; return }
+    }
+    Invoke-BackupBcd
+    Write-Action ('bcdboot ' + $env:windir + ' /s ' + $espLetter + ' /f UEFI')
+    $out = & bcdboot.exe $env:windir /s $espLetter /f UEFI 2>&1 | Out-String
+    $code = $LASTEXITCODE
+    Write-Info ('  ' + ($out.Trim() -replace "`r?`n", ' '))
+    if ($code -ne 0) { throw ('bcdboot failed with exit code ' + $code) }
+    Write-Ok 'Boot files rebuilt.'
+    $tmp = Join-Path $env:TEMP ('bcd-verify-' + [guid]::NewGuid().ToString('N'))
+    & bcdedit.exe /export $tmp 2>&1 | Out-Null
+    $verify = $LASTEXITCODE
+    Remove-Item -LiteralPath $tmp -Force -ErrorAction SilentlyContinue
+    if ($verify -eq 0) { Write-Ok 'BCD can now be cloned - the "Update Boot Code" failure should be gone.' }
+    else { Write-Warn 'BCD still cannot be cloned. Check the EFI partition file system and the BCD entries manually.' }
+}
+
 #endregion Fixes
 
 #region Fix registry (risk levels)
@@ -1434,6 +1543,7 @@ $script:FixRegistry = [ordered]@{
     'DismRestoreHealth'        = @{ Risk = 'Safe'; Title = 'Run DISM restore-health'; Action = { Invoke-DismRestoreHealth } }
     'ChkdskScan'               = @{ Risk = 'Safe'; Title = 'Scan C: for file-system errors (read-only)'; Action = { Invoke-ChkdskScan } }
     'CreateRestorePoint'       = @{ Risk = 'Safe'; Title = 'Create a System Restore point'; Action = { Invoke-CreateRestorePoint } }
+    'BackupBcd'                = @{ Risk = 'Safe'; Title = 'Back up the BCD store (export + hive copy + inventory)'; Action = { Invoke-BackupBcd } }
     'ChkdskFix'                = @{ Risk = 'Moderate'; Title = 'Schedule chkdsk /f (offline repair at next boot)'; Action = { Invoke-ChkdskFix } }
     'ComponentCleanup'         = @{ Risk = 'Moderate'; Title = 'Clean up the component store (DISM StartComponentCleanup)'; Action = { Invoke-ComponentCleanup } }
     'ClearPendingReboot'       = @{ Risk = 'Moderate'; Title = 'Clear stuck pending-reboot flags (registry backup taken)'; Action = { Invoke-ClearPendingReboot } }
@@ -1441,6 +1551,7 @@ $script:FixRegistry = [ordered]@{
     'SuspendBitlocker'         = @{ Risk = 'Moderate'; Title = 'Suspend BitLocker for 2 reboots (keeps protectors)'; Action = { Invoke-SuspendBitlocker } }
     'UninstallBlockingSoftware' = @{ Risk = 'Risky'; Title = 'Uninstall detected blocking software (AV, vendor utilities)'; Action = { Invoke-UninstallBlockingSoftware } }
     'QuarantineProblemDriver'  = @{ Risk = 'Risky'; Title = 'Remove suspect OEM driver packages named in the logs'; Action = { Invoke-QuarantineProblemDriver } }
+    'RepairBcd'                = @{ Risk = 'Risky'; Title = 'Rebuild the boot files on the EFI partition (bcdboot)'; Action = { Invoke-RepairBcd } }
     'StartUpgradeRetry'        = @{ Risk = 'Risky'; Title = 'Retry the upgrade with setup.exe from the installer'; Action = { Invoke-StartUpgradeRetry } }
 }
 
@@ -1699,6 +1810,7 @@ function Invoke-Main {
         Invoke-Safe 'DiskSpace' { Check-DiskSpace }
         Invoke-Safe 'DiskHealth' { Check-DiskHealth }
         Invoke-Safe 'SystemPartitions' { Check-SystemPartitions }
+        Invoke-Safe 'Bcd' { Check-Bcd }
         Invoke-Safe 'MemoryConfig' { Check-MemoryConfig }
         Invoke-Safe 'Bios' { Check-Bios }
         Invoke-Safe 'Language' { Check-Language }

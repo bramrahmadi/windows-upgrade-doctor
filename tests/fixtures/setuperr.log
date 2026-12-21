@@ -2,3 +2,5 @@
 2026-12-20 10:11:22, Error                 CSetupManager::InstallWindows(409): Failed to install upgrade.
 2026-12-20 10:12:01, Error                 MIG     Error 0x80070490 while migrating data for driver mydumbdriver.sys
 2026-12-20 10:12:05, Error                 MIG     Cannot migrate driver: \SystemRoot\System32\drivers\mydumbdriver.sys
+2026-12-18 00:02:50, Error                 IBSLIB     BCD: BcdCopyObjectEx: Failed to get object description Flags: 0x4 Status: c0000034[gle=0x00000002]
+2026-12-18 00:02:51, Error                 SP         Operation failed: Update Boot Code. Error: 0x80004005[gle=0x000000b7]

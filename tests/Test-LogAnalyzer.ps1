@@ -35,6 +35,8 @@ Assert-True ($result.SubCodes.ContainsKey('0x20017')) 'extracts the 0x20017 phas
 Assert-True ($result.Drivers.ContainsKey('mydumbdriver.sys')) 'extracts the failing driver name'
 Assert-True (-not $result.Drivers.ContainsKey('pagefile.sys')) 'ignores non-driver .sys files like pagefile.sys'
 Assert-True ($result.AvMentions.ContainsKey('kaspersky')) 'detects the antivirus mention'
+Assert-True ($result.PatternHits.ContainsKey('BCD-CLONE')) 'detects the BCD clone failure pattern'
+Assert-True ($result.PatternHits.ContainsKey('BOOT-CODE')) 'detects the boot-code update failure pattern'
 Assert-True ($result.LastErrors.Count -gt 0) 'keeps the last error lines'
 Assert-True (-not $result.Codes.ContainsKey('0x00000000')) 'does not invent codes'
 
@@ -98,6 +100,8 @@ foreach ($fixId in $script:FixRegistry.Keys) {
     $fixDef = $script:FixRegistry[$fixId]
     Assert-True (($fixDef.Risk -in @('Safe', 'Moderate', 'Risky')) -and $fixDef.Title -and ($fixDef.Action -is [scriptblock])) ('fix {0} is well formed' -f $fixId)
 }
+Assert-True ($script:FixRegistry['BackupBcd'].Risk -eq 'Safe') 'BCD backup is a safe fix'
+Assert-True ($script:FixRegistry['RepairBcd'].Risk -eq 'Risky') 'BCD rebuild is a risky fix'
 
 Write-Host ''
 if ($script:Failed -gt 0) {
